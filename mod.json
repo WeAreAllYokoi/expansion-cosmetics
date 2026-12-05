@@ -1,0 +1,709 @@
+{
+  "id": "character-items",
+  "game_id": "emerald-expansion",
+  "display_name": "Expansion Cosmetics",
+  "version": "1.0.0",
+  "authors": [
+    "WeAreAllYokoi"
+  ],
+  "minimum_recomp_version": "0.1.0",
+  "short_description": "More to wear and ride for your own character.",
+  "description": "More hats and eyewear, and things to wear on your back, costumes and trails. A garage beside your house holds vehicles and water rides, each in the color you choose. Items unlock as you play.",
+  "dependencies": [
+    "emerald-expansion-sdk:^0.2.0"
+  ],
+  "enabled_by_default": true,
+  "config_schema": {
+    "options": [
+      {
+        "id": "unlock-items",
+        "name": "Unlock items",
+        "type": "enum",
+        "options": [
+          "By playing",
+          "From the start"
+        ],
+        "default": "By playing"
+      },
+      {
+        "id": "wizard-hat",
+        "name": "Wizard hat",
+        "type": "enum",
+        "options": [
+          "From the start",
+          "Stone Badge",
+          "Knuckle Badge",
+          "Dynamo Badge",
+          "Heat Badge",
+          "Balance Badge",
+          "Feather Badge",
+          "Mind Badge",
+          "Rain Badge",
+          "Elite Four"
+        ],
+        "default": "Mind Badge"
+      },
+      {
+        "id": "moto-helmet",
+        "name": "Moto helmet",
+        "type": "enum",
+        "options": [
+          "From the start",
+          "Stone Badge",
+          "Knuckle Badge",
+          "Dynamo Badge",
+          "Heat Badge",
+          "Balance Badge",
+          "Feather Badge",
+          "Mind Badge",
+          "Rain Badge",
+          "Elite Four"
+        ],
+        "default": "Elite Four"
+      },
+      {
+        "id": "frog-hood",
+        "name": "Frog hood",
+        "type": "enum",
+        "options": [
+          "From the start",
+          "Stone Badge",
+          "Knuckle Badge",
+          "Dynamo Badge",
+          "Heat Badge",
+          "Balance Badge",
+          "Feather Badge",
+          "Mind Badge",
+          "Rain Badge",
+          "Elite Four"
+        ],
+        "default": "Knuckle Badge"
+      },
+      {
+        "id": "visor",
+        "name": "Visor",
+        "type": "enum",
+        "options": [
+          "From the start",
+          "Stone Badge",
+          "Knuckle Badge",
+          "Dynamo Badge",
+          "Heat Badge",
+          "Balance Badge",
+          "Feather Badge",
+          "Mind Badge",
+          "Rain Badge",
+          "Elite Four"
+        ],
+        "default": "Stone Badge"
+      },
+      {
+        "id": "bat-wings",
+        "name": "Bat wings",
+        "type": "enum",
+        "options": [
+          "From the start",
+          "Stone Badge",
+          "Knuckle Badge",
+          "Dynamo Badge",
+          "Heat Badge",
+          "Balance Badge",
+          "Feather Badge",
+          "Mind Badge",
+          "Rain Badge",
+          "Elite Four"
+        ],
+        "default": "Rain Badge"
+      },
+      {
+        "id": "butterfly-wings",
+        "name": "Butterfly wings",
+        "type": "enum",
+        "options": [
+          "From the start",
+          "Stone Badge",
+          "Knuckle Badge",
+          "Dynamo Badge",
+          "Heat Badge",
+          "Balance Badge",
+          "Feather Badge",
+          "Mind Badge",
+          "Rain Badge",
+          "Elite Four"
+        ],
+        "default": "Rain Badge"
+      },
+      {
+        "id": "space-helmet",
+        "name": "Space helmet",
+        "type": "enum",
+        "options": [
+          "From the start",
+          "Stone Badge",
+          "Knuckle Badge",
+          "Dynamo Badge",
+          "Heat Badge",
+          "Balance Badge",
+          "Feather Badge",
+          "Mind Badge",
+          "Rain Badge",
+          "Elite Four"
+        ],
+        "default": "Mind Badge"
+      },
+      {
+        "id": "miner-helmet",
+        "name": "Miner helmet",
+        "type": "enum",
+        "options": [
+          "From the start",
+          "Stone Badge",
+          "Knuckle Badge",
+          "Dynamo Badge",
+          "Heat Badge",
+          "Balance Badge",
+          "Feather Badge",
+          "Mind Badge",
+          "Rain Badge",
+          "Elite Four"
+        ],
+        "default": "Dynamo Badge"
+      },
+      {
+        "id": "flower-crown",
+        "name": "Flower crown",
+        "type": "enum",
+        "options": [
+          "From the start",
+          "Stone Badge",
+          "Knuckle Badge",
+          "Dynamo Badge",
+          "Heat Badge",
+          "Balance Badge",
+          "Feather Badge",
+          "Mind Badge",
+          "Rain Badge",
+          "Elite Four"
+        ],
+        "default": "Balance Badge"
+      },
+      {
+        "id": "goggles",
+        "name": "Goggles",
+        "type": "enum",
+        "options": [
+          "From the start",
+          "Stone Badge",
+          "Knuckle Badge",
+          "Dynamo Badge",
+          "Heat Badge",
+          "Balance Badge",
+          "Feather Badge",
+          "Mind Badge",
+          "Rain Badge",
+          "Elite Four"
+        ],
+        "default": "Heat Badge"
+      },
+      {
+        "id": "dive-mask",
+        "name": "Dive mask",
+        "type": "enum",
+        "options": [
+          "From the start",
+          "Stone Badge",
+          "Knuckle Badge",
+          "Dynamo Badge",
+          "Heat Badge",
+          "Balance Badge",
+          "Feather Badge",
+          "Mind Badge",
+          "Rain Badge",
+          "Elite Four"
+        ],
+        "default": "Mind Badge"
+      },
+      {
+        "id": "cape",
+        "name": "Cape",
+        "type": "enum",
+        "options": [
+          "From the start",
+          "Stone Badge",
+          "Knuckle Badge",
+          "Dynamo Badge",
+          "Heat Badge",
+          "Balance Badge",
+          "Feather Badge",
+          "Mind Badge",
+          "Rain Badge",
+          "Elite Four"
+        ],
+        "default": "Elite Four"
+      },
+      {
+        "id": "jet-pack",
+        "name": "Jet pack",
+        "type": "enum",
+        "options": [
+          "From the start",
+          "Stone Badge",
+          "Knuckle Badge",
+          "Dynamo Badge",
+          "Heat Badge",
+          "Balance Badge",
+          "Feather Badge",
+          "Mind Badge",
+          "Rain Badge",
+          "Elite Four"
+        ],
+        "default": "Feather Badge"
+      },
+      {
+        "id": "dragonfly",
+        "name": "Dragonfly",
+        "type": "enum",
+        "options": [
+          "From the start",
+          "Stone Badge",
+          "Knuckle Badge",
+          "Dynamo Badge",
+          "Heat Badge",
+          "Balance Badge",
+          "Feather Badge",
+          "Mind Badge",
+          "Rain Badge",
+          "Elite Four"
+        ],
+        "default": "Rain Badge"
+      },
+      {
+        "id": "shark",
+        "name": "Shark",
+        "type": "enum",
+        "options": [
+          "From the start",
+          "Stone Badge",
+          "Knuckle Badge",
+          "Dynamo Badge",
+          "Heat Badge",
+          "Balance Badge",
+          "Feather Badge",
+          "Mind Badge",
+          "Rain Badge",
+          "Elite Four"
+        ],
+        "default": "Knuckle Badge"
+      },
+      {
+        "id": "dinosaur",
+        "name": "Dinosaur",
+        "type": "enum",
+        "options": [
+          "From the start",
+          "Stone Badge",
+          "Knuckle Badge",
+          "Dynamo Badge",
+          "Heat Badge",
+          "Balance Badge",
+          "Feather Badge",
+          "Mind Badge",
+          "Rain Badge",
+          "Elite Four"
+        ],
+        "default": "Heat Badge"
+      },
+      {
+        "id": "ninja",
+        "name": "Ninja",
+        "type": "enum",
+        "options": [
+          "From the start",
+          "Stone Badge",
+          "Knuckle Badge",
+          "Dynamo Badge",
+          "Heat Badge",
+          "Balance Badge",
+          "Feather Badge",
+          "Mind Badge",
+          "Rain Badge",
+          "Elite Four"
+        ],
+        "default": "Feather Badge"
+      },
+      {
+        "id": "astronaut",
+        "name": "Astronaut",
+        "type": "enum",
+        "options": [
+          "From the start",
+          "Stone Badge",
+          "Knuckle Badge",
+          "Dynamo Badge",
+          "Heat Badge",
+          "Balance Badge",
+          "Feather Badge",
+          "Mind Badge",
+          "Rain Badge",
+          "Elite Four"
+        ],
+        "default": "Mind Badge"
+      },
+      {
+        "id": "diver",
+        "name": "Diver",
+        "type": "enum",
+        "options": [
+          "From the start",
+          "Stone Badge",
+          "Knuckle Badge",
+          "Dynamo Badge",
+          "Heat Badge",
+          "Balance Badge",
+          "Feather Badge",
+          "Mind Badge",
+          "Rain Badge",
+          "Elite Four"
+        ],
+        "default": "Mind Badge"
+      },
+      {
+        "id": "santa",
+        "name": "Santa",
+        "type": "enum",
+        "options": [
+          "From the start",
+          "Stone Badge",
+          "Knuckle Badge",
+          "Dynamo Badge",
+          "Heat Badge",
+          "Balance Badge",
+          "Feather Badge",
+          "Mind Badge",
+          "Rain Badge",
+          "Elite Four",
+          "Holiday"
+        ],
+        "default": "Holiday"
+      },
+      {
+        "id": "snowman",
+        "name": "Snowman",
+        "type": "enum",
+        "options": [
+          "From the start",
+          "Stone Badge",
+          "Knuckle Badge",
+          "Dynamo Badge",
+          "Heat Badge",
+          "Balance Badge",
+          "Feather Badge",
+          "Mind Badge",
+          "Rain Badge",
+          "Elite Four",
+          "Holiday"
+        ],
+        "default": "Holiday"
+      },
+      {
+        "id": "pumpkin",
+        "name": "Pumpkin",
+        "type": "enum",
+        "options": [
+          "From the start",
+          "Stone Badge",
+          "Knuckle Badge",
+          "Dynamo Badge",
+          "Heat Badge",
+          "Balance Badge",
+          "Feather Badge",
+          "Mind Badge",
+          "Rain Badge",
+          "Elite Four",
+          "Holiday"
+        ],
+        "default": "Holiday"
+      },
+      {
+        "id": "petals",
+        "name": "Petals",
+        "type": "enum",
+        "options": [
+          "From the start",
+          "Stone Badge",
+          "Knuckle Badge",
+          "Dynamo Badge",
+          "Heat Badge",
+          "Balance Badge",
+          "Feather Badge",
+          "Mind Badge",
+          "Rain Badge",
+          "Elite Four"
+        ],
+        "default": "Balance Badge"
+      },
+      {
+        "id": "soot",
+        "name": "Soot",
+        "type": "enum",
+        "options": [
+          "From the start",
+          "Stone Badge",
+          "Knuckle Badge",
+          "Dynamo Badge",
+          "Heat Badge",
+          "Balance Badge",
+          "Feather Badge",
+          "Mind Badge",
+          "Rain Badge",
+          "Elite Four"
+        ],
+        "default": "Heat Badge"
+      },
+      {
+        "id": "bubbles",
+        "name": "Bubbles",
+        "type": "enum",
+        "options": [
+          "From the start",
+          "Stone Badge",
+          "Knuckle Badge",
+          "Dynamo Badge",
+          "Heat Badge",
+          "Balance Badge",
+          "Feather Badge",
+          "Mind Badge",
+          "Rain Badge",
+          "Elite Four"
+        ],
+        "default": "Rain Badge"
+      },
+      {
+        "id": "sparkles",
+        "name": "Sparkles",
+        "type": "enum",
+        "options": [
+          "From the start",
+          "Stone Badge",
+          "Knuckle Badge",
+          "Dynamo Badge",
+          "Heat Badge",
+          "Balance Badge",
+          "Feather Badge",
+          "Mind Badge",
+          "Rain Badge",
+          "Elite Four"
+        ],
+        "default": "Elite Four"
+      },
+      {
+        "id": "snowflakes",
+        "name": "Snowflakes",
+        "type": "enum",
+        "options": [
+          "From the start",
+          "Stone Badge",
+          "Knuckle Badge",
+          "Dynamo Badge",
+          "Heat Badge",
+          "Balance Badge",
+          "Feather Badge",
+          "Mind Badge",
+          "Rain Badge",
+          "Elite Four",
+          "Holiday"
+        ],
+        "default": "Holiday"
+      },
+      {
+        "id": "hearts",
+        "name": "Hearts",
+        "type": "enum",
+        "options": [
+          "From the start",
+          "Stone Badge",
+          "Knuckle Badge",
+          "Dynamo Badge",
+          "Heat Badge",
+          "Balance Badge",
+          "Feather Badge",
+          "Mind Badge",
+          "Rain Badge",
+          "Elite Four",
+          "Holiday"
+        ],
+        "default": "Holiday"
+      },
+      {
+        "id": "fireworks",
+        "name": "Fireworks",
+        "type": "enum",
+        "options": [
+          "From the start",
+          "Stone Badge",
+          "Knuckle Badge",
+          "Dynamo Badge",
+          "Heat Badge",
+          "Balance Badge",
+          "Feather Badge",
+          "Mind Badge",
+          "Rain Badge",
+          "Elite Four",
+          "Holiday"
+        ],
+        "default": "Holiday"
+      },
+      {
+        "id": "jet-ski",
+        "name": "Jet ski",
+        "type": "enum",
+        "options": [
+          "From the start",
+          "Stone Badge",
+          "Knuckle Badge",
+          "Dynamo Badge",
+          "Heat Badge",
+          "Balance Badge",
+          "Feather Badge",
+          "Mind Badge",
+          "Rain Badge",
+          "Elite Four",
+          "Surf",
+          "Dive",
+          "Seashore House",
+          "Cute Master Rank"
+        ],
+        "default": "Elite Four"
+      },
+      {
+        "id": "sailboat",
+        "name": "Sailboat",
+        "type": "enum",
+        "options": [
+          "From the start",
+          "Stone Badge",
+          "Knuckle Badge",
+          "Dynamo Badge",
+          "Heat Badge",
+          "Balance Badge",
+          "Feather Badge",
+          "Mind Badge",
+          "Rain Badge",
+          "Elite Four",
+          "Surf",
+          "Dive",
+          "Seashore House",
+          "Cute Master Rank"
+        ],
+        "default": "Elite Four"
+      },
+      {
+        "id": "pool-float",
+        "name": "Pool float",
+        "type": "enum",
+        "options": [
+          "From the start",
+          "Stone Badge",
+          "Knuckle Badge",
+          "Dynamo Badge",
+          "Heat Badge",
+          "Balance Badge",
+          "Feather Badge",
+          "Mind Badge",
+          "Rain Badge",
+          "Elite Four",
+          "Surf",
+          "Dive",
+          "Seashore House",
+          "Cute Master Rank"
+        ],
+        "default": "Seashore House"
+      },
+      {
+        "id": "rubber-duck",
+        "name": "Rubber duck",
+        "type": "enum",
+        "options": [
+          "From the start",
+          "Stone Badge",
+          "Knuckle Badge",
+          "Dynamo Badge",
+          "Heat Badge",
+          "Balance Badge",
+          "Feather Badge",
+          "Mind Badge",
+          "Rain Badge",
+          "Elite Four",
+          "Surf",
+          "Dive",
+          "Seashore House",
+          "Cute Master Rank"
+        ],
+        "default": "Cute Master Rank"
+      },
+      {
+        "id": "submarine",
+        "name": "Submarine",
+        "type": "enum",
+        "options": [
+          "From the start",
+          "Stone Badge",
+          "Knuckle Badge",
+          "Dynamo Badge",
+          "Heat Badge",
+          "Balance Badge",
+          "Feather Badge",
+          "Mind Badge",
+          "Rain Badge",
+          "Elite Four",
+          "Surf",
+          "Dive",
+          "Seashore House",
+          "Cute Master Rank"
+        ],
+        "default": "Dive"
+      },
+      {
+        "id": "surfboard",
+        "name": "Surfboard",
+        "type": "enum",
+        "options": [
+          "From the start",
+          "Stone Badge",
+          "Knuckle Badge",
+          "Dynamo Badge",
+          "Heat Badge",
+          "Balance Badge",
+          "Feather Badge",
+          "Mind Badge",
+          "Rain Badge",
+          "Elite Four",
+          "Surf",
+          "Dive",
+          "Seashore House",
+          "Cute Master Rank"
+        ],
+        "default": "Surf"
+      },
+      {
+        "id": "elite-four-levels",
+        "name": "Elite Four levels per win",
+        "type": "number",
+        "min": 0,
+        "max": 20,
+        "step": 1,
+        "default": 5
+      },
+      {
+        "id": "full-team",
+        "name": "Full team of six",
+        "type": "enum",
+        "options": [
+          "Off",
+          "On"
+        ],
+        "default": "Off"
+      }
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net10.0</TargetFramework><AssemblyName>character-items</AssemblyName><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable>
+    <ImportDirectoryBuildProps>false</ImportDirectoryBuildProps><ImportDirectoryBuildTargets>false</ImportDirectoryBuildTargets></PropertyGroup>
+  <ItemGroup><EmbeddedResource Include="items.bin" LogicalName="items.bin" /><EmbeddedResource Include="vehicles.bin" LogicalName="vehicles.bin" /><EmbeddedResource Include="garage.bin" LogicalName="garage.bin" /><EmbeddedResource Include="wings.bin" LogicalName="wings.bin" /><EmbeddedResource Include="costumes.bin" LogicalName="costumes.bin" /><EmbeddedResource Include="trails.bin" LogicalName="trails.bin" /><EmbeddedResource Include="water.bin" LogicalName="water.bin" /></ItemGroup>
+  <!-- Keys for scripted test runs, only in a build made with -p:CharacterItemsTest=true -->
+  <PropertyGroup Condition="'$(CharacterItemsTest)' == 'true'"><DefineConstants>$(DefineConstants);CHARACTER_ITEMS_TEST</DefineConstants></PropertyGroup>
+  <ItemGroup Condition="'$(CharacterItemsTest)' != 'true'"><Compile Remove="Test.cs" /></ItemGroup>
+  <!-- For compiling only: the game provides these -->
+  <ItemGroup><PackageReference Include="EmeraldExpansion.Sdk" Version="0.2.4" PrivateAssets="all" ExcludeAssets="runtime" /></ItemGroup>
+</Project>
