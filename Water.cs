@@ -43,7 +43,17 @@ public sealed partial class ItemsMod
     private static ushort ArtPixel(int at, int x, int y) => BitConverter.ToUInt16(WaterArt, (at + (y + ArtTop) * 32 + x) * 2);
 
     /// <summary>A GBA color: the art's own, or a shade of the ride's color (the art's light, middle and dark).</summary>
-    private ushort RideColor(GuestContext ctx, ushort code, byte color) => code < 0x8000 ? code : ClothShade(ctx, color, (code & 3) switch { 0 => 1, 1 => 0, _ => 2 });
+    /// <remarks>Where the game's light shade is the same as its middle one, as in its black (CLOTH_DARK_GRAY), the ride
+    /// takes the vehicles' light, dark and darkest shades instead, so it still shows its shape.</remarks>
+    private ushort RideColor(GuestContext ctx, ushort code, byte color)
+    {
+        if (code >= 0x8000)
+        {
+            bool isFlat = ClothShade(ctx, color, 0) == ClothShade(ctx, color, 1);
+            return ClothShade(ctx, color, (code & 3) switch { 0 => 1, 1 => isFlat ? 2 : 0, _ => isFlat ? 3 : 2 });
+        }
+        return code;
+    }
 
     private void AddWater()
     {
