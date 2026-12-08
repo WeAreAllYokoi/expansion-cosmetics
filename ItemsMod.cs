@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using ADMG101.ModApi;
+using ADMG101.ModApi.Descriptors;
 using ADMG101.ModApi.Guest;
 using EmeraldExpansion.Sdk;
 
@@ -12,7 +13,7 @@ public sealed partial class ItemsMod : IMod
     private const uint Eyes = 2, Hair = 4, Hat = 6, BagColor = 16, IsOriginal = 17;
     private const int LookSize = 18;
 
-    // struct CharacterBooth, CharacterGraphics and Drawing in build 44, which have no published layout
+    // struct CharacterBooth, CharacterGraphics and Drawing in build 45, which have no published layout
     private const uint BoothLook = 4, BoothState = 24, BoothIsNewGame = 25, BoothRows = 26, BoothRowCount = 40, BoothRow = 41, BoothFirstRow = 42,
         BoothFacing = 43, BoothSprites = 46, BoothTiles = 76;
     private const uint GraphicsIsDrawn = 20, DrawingFrontHair = 196, DrawingColors = 292, DrawingColorCount = 548;
@@ -23,6 +24,24 @@ public sealed partial class ItemsMod : IMod
         public readonly Dictionary<string, uint> Texts = [];
     }
 
+    /// <summary>Where struct Sprite's fields are, from the game's layout: its size changes between builds.</summary>
+    private sealed class SpriteFields(StructLayout sprite)
+    {
+        public readonly uint Size = (uint)sprite.Size, Anims = At(sprite, "anims"), Images = At(sprite, "images"), Template = At(sprite, "template"),
+            X = At(sprite, "x"), Y = At(sprite, "y"), X2 = At(sprite, "x2"), Y2 = At(sprite, "y2"), AnimNum = At(sprite, "animNum"),
+            AnimCmd = At(sprite, "animCmdIndex"), SheetStart = At(sprite, "sheetTileStart");
+        public readonly (uint At, byte Mask) InUse = Bit(sprite, "inUse"), OffsetEnabled = Bit(sprite, "coordOffsetEnabled"),
+            AnimBeginning = Bit(sprite, "animBeginning");
+
+        private static uint At(StructLayout sprite, string field) => (uint)sprite[field].Offset;
+        // The byte that holds the bit, however wide the load the layout gives it in
+        private static (uint, byte) Bit(StructLayout sprite, string field) =>
+            ((uint)(sprite[field].Offset + sprite[field].BitShift / 8), (byte)(1 << sprite[field].BitShift % 8));
+    }
+
+    // struct SpriteTemplate, which has no published layout: seven words, then the flags and freeFunction since build 45
+    private const int SpriteTemplateSize = 36;
+
     /// <summary>Keys for scripted test runs, in a test build only (Test.cs).</summary>
     partial void AddTests();
 
@@ -31,6 +50,8 @@ public sealed partial class ItemsMod : IMod
     private ExpansionGame _game = null!;
     // aislop-ignore-next-line ai-slop/csharp-null-forgiving -- set in Load, before the game runs any of the mod's hooks
     private Mod _mod = null!;
+    // aislop-ignore-next-line ai-slop/csharp-null-forgiving -- set in Load, before the game runs any of the mod's hooks
+    private SpriteFields _sprite = null!;
     private uint _booth, _main, _keys, _repeatedKeys, _block2, _look, _gender;
 
     private Player Me => _players.GetValue(Guest.Machine.Current, _ => new Player());
@@ -47,6 +68,7 @@ public sealed partial class ItemsMod : IMod
         _block2 = game.Symbols.Address("gSaveBlock2Ptr");
         _look = (uint)game.Layout.Struct("SaveBlock2")["characterLook"].Offset;
         _gender = (uint)game.Layout.Struct("SaveBlock2")["playerGender"].Offset;
+        _sprite = new SpriteFields(game.Layout.Struct("Sprite"));
 
         AddItems();
         AddVehicles();

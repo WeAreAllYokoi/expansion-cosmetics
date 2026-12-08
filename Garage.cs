@@ -12,7 +12,6 @@ public sealed partial class ItemsMod
     private const string Town = "MAP_LITTLEROOT_TOWN";
     private const int GarageId = 40;
     private const byte Edited = 0x40;                               // marks the booth's copy of the choices, to see when it's kept
-    private const uint SpriteY = 0x22;
     // Grass, metatile 1 at elevation 3, under the garage in build 44's map: solid, except the row in front of the door
     private const uint GrassUnderDoor = 0x3001, GrassUnderGarage = 0x3C01;
     private const uint Background = 13 * 14 * 32, Frame = 32 * 32 / 2, Picture = 64 * 64 / 2, ShapeAndSize = 0x80000000;
@@ -169,7 +168,7 @@ public sealed partial class ItemsMod
         p.Small = Store(new byte[2 * Frame]);
         p.SmallImage = Store(Words(p.Small, Frame, p.Small, 2 * Frame)); // the booth's 32x32, then the garage's 32x64
         p.SmallOam = Store(Words(ShapeAndSize, 2 << 10, 2 << 14 | 3u << 30, 2 << 10)); // with the booth's own priority
-        p.SmallTemplate = Store(new byte[32]);
+        p.SmallTemplate = Store(new byte[SpriteTemplateSize]);
         p.Standing = Store(new byte[800]);                          // last, so that it says whether everything is there
     }
 
@@ -219,7 +218,7 @@ public sealed partial class ItemsMod
         ctx.WriteBytes(booth + BoothTiles, big.AsSpan(0, (int)Picture));
         ctx.WriteBytes(booth + BoothTiles + Picture, big.AsSpan((int)Picture));
         uint head = Sprite(ctx, booth, 0);
-        ctx.Write16(head + SpriteY, (ushort)(ctx.Read16(Sprite(ctx, booth, 1) + SpriteY) - (p.GarageWater ? 64 : 0)));
+        ctx.Write16(head + _sprite.Y, (ushort)(ctx.Read16(Sprite(ctx, booth, 1) + _sprite.Y) - (p.GarageWater ? 64 : 0)));
         if (!p.HasSmall) ReplaceSmall(ctx, p, booth);
         for (uint i = 0; i < 3; i++)
         {
@@ -230,14 +229,14 @@ public sealed partial class ItemsMod
         ShowSmall(ctx, p);
     }
 
-    private uint Sprite(GuestContext ctx, uint booth, uint index) => _game.Symbols.Address("gSprites") + ctx.Read8(booth + BoothSprites + index) * 72u;
+    private uint Sprite(GuestContext ctx, uint booth, uint index) => _game.Symbols.Address("gSprites") + ctx.Read8(booth + BoothSprites + index) * _sprite.Size;
 
     /// <summary>The booth's small character is 16 pixels wide, so the garage has a wider one.</summary>
     private void ReplaceSmall(GuestContext ctx, Player p, uint booth)
     {
         uint old = Sprite(ctx, booth, 2);
-        Write(p.SmallTemplate, Words(0xFFFF, 2, p.InGarage ? p.SmallOam + 8 : p.SmallOam, ctx.Read32(old + 8), p.InGarage ? p.SmallImage + 8 : p.SmallImage,
-            _game.Symbols.Address("gDummySpriteAffineAnimTable"), _game.Symbols.Address("SpriteCallbackDummy") | 1, 0));
+        Write(p.SmallTemplate, Words(0xFFFF, 2, p.InGarage ? p.SmallOam + 8 : p.SmallOam, ctx.Read32(old + _sprite.Anims), p.InGarage ? p.SmallImage + 8 : p.SmallImage,
+            _game.Symbols.Address("gDummySpriteAffineAnimTable"), _game.Symbols.Address("SpriteCallbackDummy") | 1, 0, 0));
         _game.Functions.Call(ctx, "DestroySprite", old);
         ctx.Write8(booth + BoothSprites + 2, (byte)_game.Functions.Call(ctx, "CreateSprite", p.SmallTemplate, 92, p.InGarage ? 76u : 90u, 2).AsUInt32());
         p.HasSmall = true;

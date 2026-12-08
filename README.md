@@ -7,7 +7,7 @@ holidays and a few other milestones. A server's owner can change when each thing
 the mod's settings. You earn a vehicle each time you beat the Elite Four with a new team, and each win makes the Elite
 Four's teams stronger.
 
-The mod turns on character creation, and it works with build 44 of Emerald Expansion for ADMG-101.
+The mod turns on character creation, and it works with build 45 of Emerald Expansion for ADMG-101.
 
 No game art is in this repository or in the mod. Its items were drawn for it, and the garage's roof, walls and screen
 background are read from your own copy of the game as it runs.
@@ -20,7 +20,7 @@ You need the .NET 10 SDK, and access to the package feed that has `EmeraldExpans
 dotnet build -c Release
 ```
 
-To install it, put `mod.json` and `bin\Release\net10.0\character-items.dll` in a zip named `character-items-1.0.0.zip`,
+To install it, put `mod.json` and `bin\Release\net10.0\character-items.dll` in a zip named `character-items-1.0.1.zip`,
 and add it with the launcher's mod manager or copy it into the `mods` folder in the game's user data.
 
 ## How it's made

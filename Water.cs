@@ -85,7 +85,7 @@ public sealed partial class ItemsMod
             else next();
             uint id = ctx.Result;
             if (id >= 64) return;
-            uint sprite = sprites + id * SpriteSize, images = ctx.Read32(sprite + SpriteImages);
+            uint sprite = sprites + id * _sprite.Size, images = ctx.Read32(sprite + _sprite.Images);
             if (images != p.BlobImage && images != gameImages) return; // not a created character's
             // The palette stays loaded between rides, so it's written each time
             uint slot = (uint)ctx.Read16(sprite + 4) >> 12;
@@ -262,18 +262,19 @@ public sealed partial class ItemsMod
         var avatarLayout = _game.Layout.Struct("PlayerAvatar");
         var objectEvent = _game.Layout.Struct("ObjectEvent");
         if (p.SurfExtra is null || p.SurfExtraImage == 0 || (ctx.Read8(avatar) & Surfing) == 0) { p.ShownSurf = -1; return; }
-        uint player = sprites + ctx.Read8(avatar + (uint)avatarLayout["spriteId"].Offset) * SpriteSize;
+        uint player = sprites + ctx.Read8(avatar + (uint)avatarLayout["spriteId"].Offset) * _sprite.Size;
         uint holder = objectEvents + ctx.Read8(avatar + (uint)avatarLayout["objectEventId"].Offset) * (uint)objectEvent.Size;
-        uint blob = sprites + ctx.Read8(holder + (uint)objectEvent["fieldEffectSpriteId"].Offset) * SpriteSize;
-        if (ctx.Read32(blob + SpriteImages) != p.BlobImage || ((ctx.Read8(player + SpriteFlags) | ctx.Read8(blob + SpriteFlags)) & AnimBeginning) != 0) return;
-        uint Image(uint sprite) => ctx.Read16(ctx.Read32(ctx.Read32(sprite + SpriteAnims) + ctx.Read8(sprite + SpriteAnimNum) * 4u) + ctx.Read8(sprite + SpriteAnimCmd) * 4u);
+        uint blob = sprites + ctx.Read8(holder + (uint)objectEvent["fieldEffectSpriteId"].Offset) * _sprite.Size;
+        var beginning = _sprite.AnimBeginning;
+        if (ctx.Read32(blob + _sprite.Images) != p.BlobImage || ((ctx.Read8(player + beginning.At) | ctx.Read8(blob + beginning.At)) & beginning.Mask) != 0) return;
+        uint Image(uint sprite) => ctx.Read16(ctx.Read32(ctx.Read32(sprite + _sprite.Anims) + ctx.Read8(sprite + _sprite.AnimNum) * 4u) + ctx.Read8(sprite + _sprite.AnimCmd) * 4u);
         uint image = Image(player);
         if (image >= SurfingFrames.Length) return;
         int shown = Image(blob) % 2 == 1 ? SurfingFrames[image] : -1;
         if (shown == p.ShownSurf && image == p.ShownSurfImage) return;
         uint tile = ctx.Read16(player + 4) & 0x3FFu;
         if (shown >= 0) _game.Functions.Call(ctx, "RequestSpriteFrameImageCopy", (uint)shown, tile, p.SurfExtraImage, 0);
-        else _game.Functions.Call(ctx, "RequestSpriteFrameImageCopy", image, tile, ctx.Read32(player + SpriteImages), 0);
+        else _game.Functions.Call(ctx, "RequestSpriteFrameImageCopy", image, tile, ctx.Read32(player + _sprite.Images), 0);
         (p.ShownSurf, p.ShownSurfImage) = (shown, image);
     }
 

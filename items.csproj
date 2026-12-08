@@ -6,5 +6,5 @@
   <PropertyGroup Condition="'$(CharacterItemsTest)' == 'true'"><DefineConstants>$(DefineConstants);CHARACTER_ITEMS_TEST</DefineConstants></PropertyGroup>
   <ItemGroup Condition="'$(CharacterItemsTest)' != 'true'"><Compile Remove="Test.cs" /></ItemGroup>
   <!-- For compiling only: the game provides these -->
-  <ItemGroup><PackageReference Include="EmeraldExpansion.Sdk" Version="0.2.4" PrivateAssets="all" ExcludeAssets="runtime" /></ItemGroup>
+  <ItemGroup><PackageReference Include="EmeraldExpansion.Sdk" Version="0.2.5" PrivateAssets="all" ExcludeAssets="runtime" /></ItemGroup>
 </Project>

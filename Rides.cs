@@ -7,7 +7,6 @@ public sealed partial class ItemsMod
 {
     private const int Hoverbike = 5, Bathtub = 7, BikeFrames = 27, Views = 3, View = 32, Edge = 4; // a 32x32 picture starts 4 pixels into a 40x40 one
     private const int HoverTicks = 16, WaveTicks = 13, CurtainTicks = 4;              // 260 and 220 milliseconds
-    private const uint SpriteSize = 72, SpriteAnims = 8, SpriteImages = 12, SpriteAnimNum = 42, SpriteAnimCmd = 43, SpriteFlags = 63, AnimBeginning = 4;
     private const uint HopAnims = 20, MachBike = 2, BikeFlags = 6;
 
     private static readonly ushort Jet = Rgb(12, 26, 31), Duck = Rgb(31, 26, 7), Beak = Rgb(29, 16, 4);
@@ -39,10 +38,10 @@ public sealed partial class ItemsMod
             if (++p.Ticks % 3600 == 0) RememberHoliday();          // every minute or so
             SurfTick(ctx, p, avatar, sprites);
             if (p.Drawn.Vehicle is not (Hoverbike or Bathtub or >= Ufo) || (ctx.Read8(avatar) & BikeFlags) == 0 || p.ExtraTiles == 0) { p.ShownExtra = -1; return; }
-            uint sprite = sprites + ctx.Read8(avatar + spriteId) * SpriteSize;
-            if ((ctx.Read8(sprite + SpriteFlags) & AnimBeginning) != 0) return;
-            uint anim = ctx.Read8(sprite + SpriteAnimNum), commands = ctx.Read32(ctx.Read32(sprite + SpriteAnims) + anim * 4);
-            uint image = ctx.Read16(commands + ctx.Read8(sprite + SpriteAnimCmd) * 4u);
+            uint sprite = sprites + ctx.Read8(avatar + spriteId) * _sprite.Size;
+            if ((ctx.Read8(sprite + _sprite.AnimBeginning.At) & _sprite.AnimBeginning.Mask) != 0) return;
+            uint anim = ctx.Read8(sprite + _sprite.AnimNum), commands = ctx.Read32(ctx.Read32(sprite + _sprite.Anims) + anim * 4);
+            uint image = ctx.Read16(commands + ctx.Read8(sprite + _sprite.AnimCmd) * 4u);
             uint shown = image;
             // Each of the Acro Bike's hops starts the trick's pictures again, and the curtain is open by then
             if (p.Drawn.Vehicle == Bathtub && anim is >= HopAnims and < HopAnims + 4 && p.Clock > 0 && IsHalfOpen((int)image)) image++;
@@ -73,7 +72,7 @@ public sealed partial class ItemsMod
             bool isChanged = image != shown;
             uint tile = ctx.Read16(sprite + 4) & 0x3FFu;
             if (extra >= 0) _game.Functions.Call(ctx, "RequestSpriteFrameImageCopy", (uint)extra, tile, p.ExtraImage, 0);
-            else if (p.ShownExtra != -1 || isChanged || forced >= 0) _game.Functions.Call(ctx, "RequestSpriteFrameImageCopy", image, tile, ctx.Read32(sprite + SpriteImages), 0);
+            else if (p.ShownExtra != -1 || isChanged || forced >= 0) _game.Functions.Call(ctx, "RequestSpriteFrameImageCopy", image, tile, ctx.Read32(sprite + _sprite.Images), 0);
             p.ShownExtra = extra >= 0 ? extra : forced >= 0 ? -2 : -1;
         });
     }

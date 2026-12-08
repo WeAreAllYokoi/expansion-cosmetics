@@ -115,7 +115,7 @@ public sealed partial class ItemsMod
                     // already surfing: the ride's picture is made again, as surfing from the shore would
                     var objectEvent = m._game.Layout.Struct("ObjectEvent");
                     uint holder = m._game.Symbols.Address("gObjectEvents") + ctx.Read8(avatar + (uint)m._game.Layout.Struct("PlayerAvatar")["objectEventId"].Offset) * (uint)objectEvent.Size;
-                    m._game.Functions.Call(ctx, "DestroySprite", m._game.Symbols.Address("gSprites") + ctx.Read8(holder + (uint)objectEvent["fieldEffectSpriteId"].Offset) * SpriteSize);
+                    m._game.Functions.Call(ctx, "DestroySprite", m._game.Symbols.Address("gSprites") + ctx.Read8(holder + (uint)objectEvent["fieldEffectSpriteId"].Offset) * m._sprite.Size);
                     m._game.Functions.Call(ctx, "SetPlayerAvatarTransitionFlags", 1);
                     m._game.Functions.Call(ctx, "SetPlayerAvatarTransitionFlags", (uint)value);
                     break;
