@@ -34,6 +34,7 @@ public sealed partial class ItemsMod
                     if ((pressed & 0x200) != 0)
                     {
                         (m.ReadState().Vehicle, m.ReadState().Owned) = (m.ReadState().Vehicle % 3 + 1, 14);
+                        m.SaveState();
                         m._game.Functions.Call(ctx, "SetPlayerAvatarTransitionFlags", 1);
                         m._game.Functions.Call(ctx, "SetPlayerAvatarTransitionFlags", 4);
                     }
@@ -52,6 +53,9 @@ public sealed partial class ItemsMod
                     var state = m.ReadState();
                     foreach (string part in looks[k.Ride++ % looks.Length].Split(' ', StringSplitOptions.RemoveEmptyEntries))
                         PutOn(m, ctx, state, part.Split('=')[0], int.Parse(part.Split('=')[1]));
+                    // The test's look goes into the mod's data, as the booth and the garage save theirs,
+                    // so the game's next save keeps it
+                    m.SaveState();
                     return;
                 }
                 if (Environment.GetEnvironmentVariable("CHARACTER_ITEMS_TEST") == "4")
