@@ -1,0 +1,9 @@
+// The mirror's start save with all eight badges, so items that need a badge are unlocked
+{ "name": "bedroom-badges", "timeoutFrames": 6000, "steps": [
+  { "do": "continue" },
+  { "do": "waitIdle", "frames": 600 },
+  { "do": "set", "flags": { "FLAG_BADGE01_GET": true, "FLAG_BADGE02_GET": true, "FLAG_BADGE03_GET": true, "FLAG_BADGE04_GET": true,
+    "FLAG_BADGE05_GET": true, "FLAG_BADGE06_GET": true, "FLAG_BADGE07_GET": true, "FLAG_BADGE08_GET": true } },
+  { "do": "save" },
+  { "do": "wait", "frames": 120 }
+] }

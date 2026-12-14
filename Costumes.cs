@@ -18,6 +18,8 @@ public sealed partial class ItemsMod
 
     private const int Hood = 32 + 104 * 32 / 2 + 104 * 24 / 2, BodyColors = 32, BodyViews = 15, Cell = FrameSize * FrameSize;
     private const int CostumeSize = Hood + BodyColors * 2 + 4 + BodyViews * Cell;
+    // struct Pose, admg_character_draw.c: direction, column, head, headX, headY and prop. The build's table has each pose
+    // 16 bytes apart (74 poses, 1184 bytes), with the bend at 8 and padding at 6-7 and 14-15
     private const uint DrawingFrames = 2152, DrawingParts = 4, PartSize24 = 24, PropsPart = 11, PoseSize = 16;
     private const int FirstWatering = 45, FirstFishing = 54, FirstDiving = 71;
     private static readonly byte[] CostumeArt = Resource("costumes.bin");

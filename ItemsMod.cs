@@ -54,7 +54,9 @@ public sealed partial class ItemsMod : IMod
     private SpriteFields _sprite = null!;
     private uint _booth, _main, _keys, _repeatedKeys, _block2, _look, _gender;
 
-    private Player Me => _players.GetValue(Guest.Machine.Current, _ => new Player());
+    // While a player's picture is being made again, Remote.cs's inputs stand in for the player: that's a picture for a
+    // character this game isn't playing
+    private Player Me => t_inputs ?? _players.GetValue(Guest.Machine.Current, _ => new Player());
 
     public void Load(Mod mod)
     {
@@ -80,11 +82,12 @@ public sealed partial class ItemsMod : IMod
         AddGarage();
         AddEliteFour();
         AddWater();
+        AddRemote();
         AddTests();
     }
 
     private uint SavedLook => Guest.Memory.Read32(_block2) + _look;
-    private byte Gender => Guest.Memory.Read8(Guest.Memory.Read32(_block2) + _gender);
+    private byte Gender => t_inputs is { } inputs ? inputs.GenderChoice : Guest.Memory.Read8(Guest.Memory.Read32(_block2) + _gender);
 
     private static byte[] Resource(string name)
     {

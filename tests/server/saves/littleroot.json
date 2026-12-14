@@ -1,0 +1,9 @@
+// The start save for the scenes outside: Littleroot Town, at the garage's door beside the player's house: the garage stops a walk up here, so every walk ends on this tile
+{ "name": "littleroot", "timeoutFrames": 6000, "steps": [
+  { "do": "continue" },
+  { "do": "warp", "map": "MAP_LITTLEROOT_TOWN", "x": 1, "y": 9 },
+  { "do": "waitIdle", "frames": 600 },
+  { "do": "screenshot", "name": "littleroot" },
+  { "do": "save" },
+  { "do": "wait", "frames": 120 }
+] }

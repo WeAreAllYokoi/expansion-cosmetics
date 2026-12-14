@@ -72,7 +72,7 @@ public sealed partial class ItemsMod
         // It stands on the outer side of the player's own house
         uint templates = (uint)_game.Layout.Struct("SaveBlock1")["objectEventTemplates"].Offset, block1 = _game.Symbols.Address("gSaveBlock1Ptr");
         var template = _game.Layout.Struct("ObjectEventTemplate");
-        _game.Functions.HookReturn("LoadObjEventTemplatesFromHeader", ctx =>
+        void PlaceGarage(GuestContext ctx)
         {
             if (_game.Location.MapName != Town) return;
             for (uint i = 0, at = ctx.Read32(block1) + templates; i < 64; i++, at += (uint)template.Size)
@@ -82,11 +82,14 @@ public sealed partial class ItemsMod
                     uint id = at + (uint)template["graphicsId"].Offset; // at an odd address, so it's read a byte at a time
                     MakeGarageObject(ctx, ctx.Read8(id) | (uint)ctx.Read8(id + 1) << 8);
                 }
-        });
+        }
+        _game.Functions.HookReturn("LoadObjEventTemplatesFromHeader", PlaceGarage);
+        // A continued game takes its templates from the save without calling LoadObjEventTemplatesFromHeader, so the garage is placed here as well
         foreach (string load in new[] { "InitMap", "InitMapFromSavedGame" })
             _game.Functions.HookReturn(load, ctx =>
             {
                 if (_game.Location.MapName != Town) return;
+                PlaceGarage(ctx);
                 for (uint x = Gender == 0 ? 0u : 18u, end = x + 2; x < end; x++)
                     for (uint y = 6; y < 10; y++) _game.Functions.Call(ctx, "MapGridSetMetatileIdAt", x + 7, y + 7, y == 9 ? GrassUnderDoor : GrassUnderGarage);
             });
@@ -147,7 +150,12 @@ public sealed partial class ItemsMod
             if (p.InGarage)
             {
                 if (p.GarageWater) WriteWaterPreview(ctx, drawing, p);
-                else _game.Functions.CallUnvalidated(ctx, "WriteFrames", drawing, p.Frames, 0, 3, 32, 4);
+                else
+                {
+                    uint at = ctx.Read32(_booth) + BoothLook;
+                    _game.Functions.CallUnvalidated(ctx, "WriteFrames", drawing, p.Frames, 0, 3, 32, 4);
+                    RecordPicture(ctx, FramesMade, at, p.Frames, 3 * (int)Frame);
+                }
                 return;
             }
             if (count == WalkFrames && !p.InBooth && p.Drawn.Water == Submarine) PaintDiving(ctx, drawing, p); // before the game's underwater colors
@@ -156,6 +164,7 @@ public sealed partial class ItemsMod
             if (count != WalkFrames || (ReadState().Wings == 0 && CurrentCostume(p) == 0)) return;
             ReserveWide(p);
             _game.Functions.CallUnvalidated(ctx, "WriteFrames", drawing, p.Wide, 0, WalkFrames, 32, 5);
+            RecordPicture(ctx, WideMade, p.DrawingLook, p.Wide, (int)(WalkFrames * Frame));
         });
     }
 
@@ -192,7 +201,7 @@ public sealed partial class ItemsMod
 
         // The game draws its three standing poses, which are the first riding ones for now, or the surfing ones
         Reserve(p);
-        uint poses = _game.Symbols.Address("sPoses"), size = 16;
+        uint poses = _game.Symbols.Address("sPoses"), size = PoseSize;
         int first = !p.GarageWater ? FirstRidingPose : p.EditWater == Surfboard ? 0 : FirstSurfing;
         (p.Pose, p.IsOriginalRider) = (0, p.LookBefore[IsOriginal] == 1);
         try
@@ -217,6 +226,7 @@ public sealed partial class ItemsMod
         // The head's and the body's sprites are in the same place; for a water ride, the head's is moved up to show the top half
         ctx.WriteBytes(booth + BoothTiles, big.AsSpan(0, (int)Picture));
         ctx.WriteBytes(booth + BoothTiles + Picture, big.AsSpan((int)Picture));
+        RecordPicture(ctx, BoothMade, look, booth + BoothTiles, 2 * (int)Picture);
         uint head = Sprite(ctx, booth, 0);
         ctx.Write16(head + _sprite.Y, (ushort)(ctx.Read16(Sprite(ctx, booth, 1) + _sprite.Y) - (p.GarageWater ? 64 : 0)));
         if (!p.HasSmall) ReplaceSmall(ctx, p, booth);
@@ -249,6 +259,7 @@ public sealed partial class ItemsMod
         uint view = facing == 0 ? 0u : facing == 2 ? 1u : 2u;
         Write(p.Small, p.GarageWater ? At(p.WaterTiles + view * 2 * Frame, 2 * (int)Frame).ToArray()
             : [.. new byte[Frame], .. At(p.Frames + view * Frame, (int)Frame)]);
+        RecordPicture(ctx, SmallMade, booth + BoothLook, p.Small, 2 * (int)Frame);
         _game.Functions.Call(ctx, "StartSpriteAnim", Sprite(ctx, booth, 2), facing == 3 ? 1u : 0u);
     }
 

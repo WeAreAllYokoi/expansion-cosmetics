@@ -40,6 +40,20 @@ public sealed partial class ItemsMod
     {
         var p = Me;
         if (p.HasGarageObject) return;
+        var (tiles, palette) = MakeGarageObjectTiles(ctx);
+        CheckGarage("map garage", [.. tiles, .. palette], 0);
+        uint info = _game.Functions.Call(ctx, "GetObjectEventGraphicsInfo", graphicsId).AsUInt32();
+        uint pictures = ctx.Read32(ctx.Read32(info + InfoImages));
+        Write(pictures, tiles);
+        uint spritePalette = _game.Functions.CallUnvalidated(ctx, "FindObjectEventPaletteByTag", ctx.Read16(info + InfoPaletteTag)).AsUInt32();
+        Write(ctx.Read32(spritePalette), palette);
+        p.HasGarageObject = true;
+        RecordMade(ctx, pictures, tiles.Length, GarageObjectMade);
+    }
+
+    /// <summary>The garage's map pictures and colors: Littleroot's house, with the garage's door and windows painted over it.</summary>
+    private (byte[] Tiles, byte[] Palette) MakeGarageObjectTiles(GuestContext ctx)
+    {
         int[] house = RenderHouse(ctx);
         var pixels = new int[64 * 64];
         Array.Fill(pixels, -1);
@@ -52,31 +66,36 @@ public sealed partial class ItemsMod
                 if (v >= FromGame && y < 2 && Eight(rgb >> 5 & 31) > Eight(rgb & 31) + 40) continue; // the roof's outline corners are grass in the town
                 pixels[(10 + y) * 64 + 8 + x] = rgb;
             }
-        var (tiles, palette) = Reduce(pixels, 64, 64);
-        CheckGarage("map garage", [.. tiles, .. palette], 0);
-        uint info = _game.Functions.Call(ctx, "GetObjectEventGraphicsInfo", graphicsId).AsUInt32();
-        Write(ctx.Read32(ctx.Read32(info + InfoImages)), tiles);
-        uint spritePalette = _game.Functions.CallUnvalidated(ctx, "FindObjectEventPaletteByTag", ctx.Read16(info + InfoPaletteTag)).AsUInt32();
-        Write(ctx.Read32(spritePalette), palette);
-        p.HasGarageObject = true;
+        return Reduce(pixels, 64, 64);
     }
 
     /// <summary>The garage's screen: the booth's background with the inside of the garage drawn over it.</summary>
     private void MakeGarageScreen(GuestContext ctx, Player p)
     {
-        uint booth = Store(new byte[ScreenWidth * ScreenHeight / 2]), colors = _game.Symbols.Address("sBackgroundPal");
-        _game.Functions.Call(ctx, "DecompressDataWithHeaderWram", _game.Symbols.Address("sBackgroundGfx"), booth);
-        var pixels = new int[ScreenWidth * ScreenHeight];
-        for (int y = 0; y < ScreenHeight; y++)
-            for (int x = 0; x < ScreenWidth; x++)
-            {
-                ushort v = GarageArt[GarageWidth * GarageHeight + y * ScreenWidth + x];
-                pixels[y * ScreenWidth + x] = v != FromGame ? v : ctx.Read16(colors + 2u * (uint)Nibble(ctx, booth, (y / 8 * (ScreenWidth / 8) + x / 8) * 32, x % 8, y % 8));
-            }
-        var (tiles, palette) = Reduce(pixels, ScreenWidth, ScreenHeight);
+        var (tiles, palette) = MakeGarageScreenTiles(ctx);
         CheckGarage("garage screen", [.. tiles, .. palette], 64 * 64 / 2 + 32);
         Write(p.GarageTiles, tiles);
         Write(p.GaragePalette, palette);
+        RecordMade(ctx, p.GarageTiles, tiles.Length, GarageScreenMade);
+    }
+
+    /// <summary>The garage's screen pictures and colors, over the booth's own background.</summary>
+    private (byte[] Tiles, byte[] Palette) MakeGarageScreenTiles(GuestContext ctx)
+    {
+        uint booth = Guest.Machine.NativeMemory.Allocate(ScreenWidth * ScreenHeight / 2, "character-items"), colors = _game.Symbols.Address("sBackgroundPal");
+        try
+        {
+            _game.Functions.Call(ctx, "DecompressDataWithHeaderWram", _game.Symbols.Address("sBackgroundGfx"), booth);
+            var pixels = new int[ScreenWidth * ScreenHeight];
+            for (int y = 0; y < ScreenHeight; y++)
+                for (int x = 0; x < ScreenWidth; x++)
+                {
+                    ushort v = GarageArt[GarageWidth * GarageHeight + y * ScreenWidth + x];
+                    pixels[y * ScreenWidth + x] = v != FromGame ? v : ctx.Read16(colors + 2u * (uint)Nibble(ctx, booth, (y / 8 * (ScreenWidth / 8) + x / 8) * 32, x % 8, y % 8));
+                }
+            return Reduce(pixels, ScreenWidth, ScreenHeight);
+        }
+        finally { Guest.Machine.NativeMemory.Free(booth); }
     }
 
     /// <summary>Littleroot Town from (28, 60), 88x86, as 15-bit colors: the house the garage stands beside.</summary>
@@ -84,37 +103,46 @@ public sealed partial class ItemsMod
     {
         if (!_game.Maps.TryFind(Town, out var town)) throw new InvalidOperationException($"{Town} wasn't found.");
         uint primary = town.PrimaryTileset, secondary = town.SecondaryTileset, blocks = ctx.Read32(town.LayoutAddress + LayoutBlocks);
-        uint Tiles(uint tileset)
+        var buffers = new List<uint>();
+        try
         {
-            if ((ctx.Read8(tileset) & 1) == 0) return ctx.Read32(tileset + TilesetTiles);
-            uint buffer = Store(new byte[PrimaryCount * 32]);       // room for the most tiles a tileset has
-            _game.Functions.Call(ctx, "DecompressDataWithHeaderWram", ctx.Read32(tileset + TilesetTiles), buffer);
-            return buffer;
-        }
-        uint[] tiles = [Tiles(primary), Tiles(secondary)];
-        ushort background = ctx.Read16(ctx.Read32(primary + TilesetPalettes));
-        var house = new int[HouseWidth * HouseHeight];
-        for (int y = 0; y < HouseHeight; y++)
-            for (int x = 0; x < HouseWidth; x++)
+            uint Tiles(uint tileset)
             {
-                int tx = HouseLeft + x, ty = HouseTop + y;
-                int metatile = ctx.Read16(blocks + (uint)((ty / 16 * town.Width + tx / 16) * 2)) & 1023;
-                bool isPrimary = metatile < PrimaryCount;
-                uint entries = ctx.Read32((isPrimary ? primary : secondary) + TilesetMetatiles) + (uint)((isPrimary ? metatile : metatile - PrimaryCount) * MetatileTiles * 2);
-                int color = background, lx = tx % 16, ly = ty % 16;
-                for (int q = 0; q < MetatileTiles; q++)                // the bottom layer, then the top
-                {
-                    int qx = q % 4 % 2 * 8, qy = q % 4 / 2 * 8;
-                    if (lx < qx || lx >= qx + 8 || ly < qy || ly >= qy + 8) continue;
-                    int entry = ctx.Read16(entries + (uint)q * 2), tile = entry & 1023, pal = entry >> 12;
-                    int px = (entry & 0x400) != 0 ? 7 - (lx - qx) : lx - qx, py = (entry & 0x800) != 0 ? 7 - (ly - qy) : ly - qy;
-                    uint source = tile < PrimaryCount ? tiles[0] : tiles[1];
-                    int v = Nibble(ctx, source, (tile % PrimaryCount) * 32, px, py);
-                    if (v != 0) color = ctx.Read16(ctx.Read32((pal < PrimaryPalettes ? primary : secondary) + TilesetPalettes) + (uint)(pal * 32 + v * 2));
-                }
-                house[y * HouseWidth + x] = color;
+                if ((ctx.Read8(tileset) & 1) == 0) return ctx.Read32(tileset + TilesetTiles);
+                uint buffer = Guest.Machine.NativeMemory.Allocate(PrimaryCount * 32, "character-items"); // room for the most tiles a tileset has
+                buffers.Add(buffer);
+                _game.Functions.Call(ctx, "DecompressDataWithHeaderWram", ctx.Read32(tileset + TilesetTiles), buffer);
+                return buffer;
             }
-        return house;
+            uint[] tiles = [Tiles(primary), Tiles(secondary)];
+            ushort background = ctx.Read16(ctx.Read32(primary + TilesetPalettes));
+            var house = new int[HouseWidth * HouseHeight];
+            for (int y = 0; y < HouseHeight; y++)
+                for (int x = 0; x < HouseWidth; x++)
+                {
+                    int tx = HouseLeft + x, ty = HouseTop + y;
+                    int metatile = ctx.Read16(blocks + (uint)((ty / 16 * town.Width + tx / 16) * 2)) & 1023;
+                    bool isPrimary = metatile < PrimaryCount;
+                    uint entries = ctx.Read32((isPrimary ? primary : secondary) + TilesetMetatiles) + (uint)((isPrimary ? metatile : metatile - PrimaryCount) * MetatileTiles * 2);
+                    int color = background, lx = tx % 16, ly = ty % 16;
+                    for (int q = 0; q < MetatileTiles; q++)                // the bottom layer, then the top
+                    {
+                        int qx = q % 4 % 2 * 8, qy = q % 4 / 2 * 8;
+                        if (lx < qx || lx >= qx + 8 || ly < qy || ly >= qy + 8) continue;
+                        int entry = ctx.Read16(entries + (uint)q * 2), tile = entry & 1023, pal = entry >> 12;
+                        int px = (entry & 0x400) != 0 ? 7 - (lx - qx) : lx - qx, py = (entry & 0x800) != 0 ? 7 - (ly - qy) : ly - qy;
+                        uint source = tile < PrimaryCount ? tiles[0] : tiles[1];
+                        int v = Nibble(ctx, source, (tile % PrimaryCount) * 32, px, py);
+                        if (v != 0) color = ctx.Read16(ctx.Read32((pal < PrimaryPalettes ? primary : secondary) + TilesetPalettes) + (uint)(pal * 32 + v * 2));
+                    }
+                    house[y * HouseWidth + x] = color;
+                }
+            return house;
+        }
+        finally
+        {
+            foreach (uint buffer in buffers) Guest.Machine.NativeMemory.Free(buffer);
+        }
     }
 
     private static int Nibble(GuestContext ctx, uint tiles, int tileOffset, int x, int y)

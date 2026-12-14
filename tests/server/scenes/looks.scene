@@ -1,0 +1,239 @@
+# Every hat, eyewear, back item, costume and trail, standing and walking, with a second player watching
+save littleroot
+watcher littleroot-b
+watcher-offset 2 0
+# The flowers beside A animate on each game's own clock: a missing or wrong item differs far more than this
+watcher-tolerance 6
+# A back item or costume uses wider pictures, which the game picks up when the player's graphics are loaded: ride=1 puts
+# the player back on foot, which loads them, as leaving the mirror does
+looks hat=13|hat=13 7=5|hat=14|hat=15|hat=16|hat=17|hat=18|hat=0 eyes=8|eyes=9|eyes=10|eyes=0 back=1 ride=1|back=2 ride=1|backcolor=3 ride=1|back=3 ride=1|back=4 ride=1|back=5 ride=1|back=0 costume=1 ride=1|costume=2 ride=1|costume=3 ride=1|costume=4 ride=1|costume=5 ride=1|costume=6 ride=1|costume=7 ride=1|costume=8 ride=1|costume=0 trail=1 ride=1|trail=2|trail=3|trail=4|trail=5|trail=6|trail=7|trail=0
+title
+wait 120
+press R
+wait 100
+shot wizard-hat
+wait 60
+press R
+wait 100
+shot wizard-hat-color
+wait 60
+press R
+wait 100
+shot moto-helmet
+wait 60
+press R
+wait 100
+shot frog-hood
+wait 60
+press R
+wait 100
+shot space-helmet
+wait 60
+press R
+wait 100
+shot miner-helmet
+wait 60
+press R
+wait 100
+shot flower-crown
+wait 60
+press R
+wait 100
+shot visor
+wait 60
+press R
+wait 100
+shot goggles
+wait 60
+press R
+wait 100
+shot dive-mask
+wait 60
+press R
+wait 100
+shot bat-wings
+wait 60
+hold DOWN 24
+shot bat-wings-walking
+wait 60
+hold UP 64
+wait 30
+press R
+wait 100
+shot butterfly-wings
+wait 60
+hold DOWN 24
+shot butterfly-wings-walking
+wait 60
+hold UP 64
+wait 30
+press R
+wait 100
+shot butterfly-wings-color
+wait 60
+press R
+wait 100
+shot cape
+wait 60
+hold DOWN 24
+shot cape-walking
+wait 60
+hold UP 64
+wait 30
+press R
+wait 100
+shot jet-pack
+wait 60
+hold DOWN 24
+shot jet-pack-walking
+wait 60
+hold UP 64
+wait 30
+press R
+wait 100
+shot dragonfly
+wait 60
+hold DOWN 24
+shot dragonfly-walking
+wait 60
+hold UP 64
+wait 30
+press R
+wait 100
+shot shark
+wait 60
+hold DOWN 24
+shot shark-walking
+wait 60
+hold UP 64
+wait 30
+press R
+wait 100
+shot dinosaur
+wait 60
+hold DOWN 24
+shot dinosaur-walking
+wait 60
+hold UP 64
+wait 30
+press R
+wait 100
+shot ninja
+wait 60
+hold DOWN 24
+shot ninja-walking
+wait 60
+hold UP 64
+wait 30
+press R
+wait 100
+shot astronaut
+wait 60
+hold DOWN 24
+shot astronaut-walking
+wait 60
+hold UP 64
+wait 30
+press R
+wait 100
+shot diver
+wait 60
+hold DOWN 24
+shot diver-walking
+wait 60
+hold UP 64
+wait 30
+press R
+wait 100
+shot santa
+wait 60
+hold DOWN 24
+shot santa-walking
+wait 60
+hold UP 64
+wait 30
+press R
+wait 100
+shot snowman
+wait 60
+hold DOWN 24
+shot snowman-walking
+wait 60
+hold UP 64
+wait 30
+press R
+wait 100
+shot pumpkin
+wait 60
+hold DOWN 24
+shot pumpkin-walking
+wait 60
+hold UP 64
+wait 30
+press R
+wait 100
+shot petals
+wait 60
+hold DOWN 24
+shot petals-walking
+wait 60
+hold UP 64
+wait 30
+press R
+wait 100
+shot soot
+wait 60
+hold DOWN 24
+shot soot-walking
+wait 60
+hold UP 64
+wait 30
+press R
+wait 100
+shot bubbles
+wait 60
+hold DOWN 24
+shot bubbles-walking
+wait 60
+hold UP 64
+wait 30
+press R
+wait 100
+shot sparkles
+wait 60
+hold DOWN 24
+shot sparkles-walking
+wait 60
+hold UP 64
+wait 30
+press R
+wait 100
+shot snowflakes
+wait 60
+hold DOWN 24
+shot snowflakes-walking
+wait 60
+hold UP 64
+wait 30
+press R
+wait 100
+shot hearts
+wait 60
+hold DOWN 24
+shot hearts-walking
+wait 60
+hold UP 64
+wait 30
+press R
+wait 100
+shot fireworks
+wait 60
+hold DOWN 24
+shot fireworks-walking
+wait 60
+hold UP 64
+wait 30
+press R
+wait 100
+shot none
+wait 60

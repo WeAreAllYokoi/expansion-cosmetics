@@ -85,7 +85,7 @@ public sealed partial class ItemsMod
     /// <summary>Paints wings on one of the map's poses, following the rider's or walker's body.</summary>
     private void PaintPoseWings(GuestContext ctx, uint drawing, uint frame, int pose, int kind, byte color)
     {
-        uint at = _game.Symbols.Address("sPoses") + (uint)pose * 16;
+        uint at = _game.Symbols.Address("sPoses") + (uint)pose * PoseSize;
         byte direction = ctx.Read8(at);                             // 0 down, 1 left, 3 up
         int headX = (sbyte)ctx.Read8(at + 3), headY = (sbyte)ctx.Read8(at + 4);
         int view = direction == 0 ? 0 : direction == 1 ? 1 : 2, standing = direction == 0 ? 2 : direction == 1 ? 3 : 4;

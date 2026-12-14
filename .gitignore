@@ -1,2 +1,3 @@
 bin/
 obj/
+tests/server/paths.local.psd1

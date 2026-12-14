@@ -1,0 +1,73 @@
+# Unlocking by playing, in December, with no badges: what the mirror says about locked items, and that DONE refuses them
+save bedroom
+watcher littleroot-b
+looks hat=0
+month 12
+set Unlock items = By playing
+title
+wait 120
+hold LEFT 16
+hold LEFT 16
+hold LEFT 16
+press UP 12
+wait 20
+press A
+wait 120
+press UP
+wait 20
+press A
+wait 200
+shot open
+press DOWN
+wait 10
+press DOWN
+wait 10
+press DOWN
+wait 10
+press DOWN
+wait 10
+press LEFT
+wait 40
+shot hat-needs-balance-badge
+press RIGHT
+wait 20
+press UP
+wait 10
+press UP
+wait 10
+press UP
+wait 10
+press UP
+wait 10
+press UP
+wait 10
+press UP
+wait 10
+press UP
+wait 30
+shot row-costume
+press RIGHT 4
+wait 15
+press RIGHT 4
+wait 15
+press RIGHT 4
+wait 15
+press RIGHT 4
+wait 15
+press RIGHT 4
+wait 15
+press RIGHT 4
+wait 40
+shot costume-santa-december
+press RIGHT 4
+wait 15
+press RIGHT 4
+wait 40
+shot costume-pumpkin-needs-october
+press DOWN
+wait 10
+press DOWN
+wait 30
+press A
+wait 60
+shot done-refused

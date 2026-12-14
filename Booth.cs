@@ -205,6 +205,7 @@ public sealed partial class ItemsMod
             for (int row = 0; row < 4; row++) narrow.AsSpan(row * 64, 64).CopyTo(tiles.AsSpan(row * 128 + 32));
         }
         Write(p.Small, tiles);
+        RecordPicture(ctx, SmallMade, booth + BoothLook, p.Small, (int)Frame);
         _game.Functions.Call(ctx, "StartSpriteAnim", Sprite(ctx, booth, 2), facing == 3 ? 1u : 0u);
     }
 

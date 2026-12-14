@@ -1,0 +1,8 @@
+// The water rides' start save: Route 103, on open water, so the game draws rides as it does when surfing
+{ "name": "route103-water", "timeoutFrames": 6000, "steps": [
+  { "do": "continue" },
+  { "do": "warp", "map": "MAP_ROUTE103", "x": 22, "y": 10 },
+  { "do": "waitIdle", "frames": 600 },
+  { "do": "save" },
+  { "do": "wait", "frames": 120 }
+] }

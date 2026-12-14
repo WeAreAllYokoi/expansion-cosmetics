@@ -1,0 +1,156 @@
+# Every vehicle, standing and riding, in its own color and another, with a second player watching
+save littleroot
+watcher littleroot-b
+watcher-offset 2 0
+# The flowers beside A, and the vehicles that move by themselves, animate on each game's own clock
+watcher-tolerance 20
+looks vehicle=1 ride=2|body=3|vehicle=2 ride=2|body=3|vehicle=3 ride=2|body=3|vehicle=4 ride=2|body=3|vehicle=5 ride=2|body=3|vehicle=6 ride=2|body=3|vehicle=7 ride=2|body=3|vehicle=8 ride=2|body=3|vehicle=9 ride=2|body=3|vehicle=10 ride=2|body=3|vehicle=11 ride=2|body=3|ride=1
+title
+wait 120
+press R
+wait 100
+shot sportbike
+wait 60
+press LEFT 3
+wait 100
+shot sportbike-side
+press DOWN 3
+wait 60
+press R
+wait 100
+shot sportbike-color
+wait 60
+press R
+wait 100
+shot chopper
+wait 60
+press LEFT 3
+wait 100
+shot chopper-side
+press DOWN 3
+wait 60
+press R
+wait 100
+shot chopper-color
+wait 60
+press R
+wait 100
+shot trike
+wait 60
+press LEFT 3
+wait 100
+shot trike-side
+press DOWN 3
+wait 60
+press R
+wait 100
+shot trike-color
+wait 60
+press R
+wait 100
+shot scooter
+wait 60
+press LEFT 3
+wait 100
+shot scooter-side
+press DOWN 3
+wait 60
+press R
+wait 100
+shot scooter-color
+wait 60
+press R
+wait 100
+shot hoverbike
+wait 60
+press LEFT 3
+wait 100
+shot hoverbike-side
+press DOWN 3
+wait 60
+press R
+wait 100
+shot hoverbike-color
+wait 60
+press R
+wait 100
+shot go-kart
+wait 60
+press LEFT 3
+wait 100
+shot go-kart-side
+press DOWN 3
+wait 60
+press R
+wait 100
+shot go-kart-color
+wait 60
+press R
+wait 100
+shot bathtub
+wait 60
+press LEFT 3
+wait 100
+shot bathtub-side
+press DOWN 3
+wait 60
+press R
+wait 100
+shot bathtub-color
+wait 60
+press R
+wait 100
+shot ufo
+wait 60
+press LEFT 3
+wait 100
+shot ufo-side
+press DOWN 3
+wait 60
+press R
+wait 100
+shot ufo-color
+wait 60
+press R
+wait 100
+shot flying-carpet
+wait 60
+press LEFT 3
+wait 100
+shot flying-carpet-side
+press DOWN 3
+wait 60
+press R
+wait 100
+shot flying-carpet-color
+wait 60
+press R
+wait 100
+shot cardboard-box
+wait 60
+press LEFT 3
+wait 100
+shot cardboard-box-side
+press DOWN 3
+wait 60
+press R
+wait 100
+shot cardboard-box-color
+wait 60
+press R
+wait 100
+shot sleigh
+wait 60
+press LEFT 3
+wait 100
+shot sleigh-side
+press DOWN 3
+wait 60
+press R
+wait 100
+shot sleigh-color
+wait 60
+press R
+wait 100
+shot on-foot
+wait 60

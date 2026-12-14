@@ -1,0 +1,31 @@
+# Unlocking by playing in June with no Elite Four win: the garage opens (this save played in December, so the sleigh is
+# the player's for good) and says what a locked vehicle needs
+save littleroot
+watcher littleroot-b
+looks hat=0
+month 6
+set Unlock items = By playing
+title
+wait 120
+hold UP 16
+wait 10
+press UP 12
+wait 20
+press A
+wait 150
+shot door-question
+press A
+wait 240
+shot open
+press RIGHT
+wait 40
+shot sportbike-needs-elite-four
+press DOWN
+wait 20
+press DOWN
+wait 20
+press DOWN
+wait 30
+press A
+wait 60
+shot done-refused

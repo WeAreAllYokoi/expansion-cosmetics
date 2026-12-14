@@ -1,0 +1,63 @@
+# Every water ride on open water, as surfing puts it on, in its own color and another, with a second player watching
+save route103-water
+watcher route103-shore
+watcher-offset -2 0
+# The water behind player A moves differently in each game, so A's picture is matched more loosely here
+anchor-tolerance 12
+# The moving water fills A's box on B's screen too, so B's view of the rides is judged from the contact pictures
+watcher-tolerance 100
+looks water=1 watercolor=0 ride=8|watercolor=4 ride=8|water=2 watercolor=0 ride=8|watercolor=4 ride=8|water=3 watercolor=0 ride=8|watercolor=4 ride=8|water=4 watercolor=0 ride=8|watercolor=4 ride=8|water=5 watercolor=0 ride=8|watercolor=4 ride=8|water=6 watercolor=0 ride=8|watercolor=4 ride=8|water=0 ride=8
+title
+wait 120
+press R
+wait 100
+shot jet-ski
+wait 60
+press R
+wait 100
+shot jet-ski-color
+wait 60
+press R
+wait 100
+shot sailboat
+wait 60
+press R
+wait 100
+shot sailboat-color
+wait 60
+press R
+wait 100
+shot pool-float
+wait 60
+press R
+wait 100
+shot pool-float-color
+wait 60
+press R
+wait 100
+shot rubber-duck
+wait 60
+press R
+wait 100
+shot rubber-duck-color
+wait 60
+press R
+wait 100
+shot submarine
+wait 60
+press R
+wait 100
+shot submarine-color
+wait 60
+press R
+wait 100
+shot surfboard
+wait 60
+press R
+wait 100
+shot surfboard-color
+wait 60
+press R
+wait 100
+shot pokemon
+wait 60

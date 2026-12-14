@@ -1,0 +1,7 @@
+// The start save for the mirror: the player's bedroom, where the base save already stands
+{ "name": "bedroom", "timeoutFrames": 6000, "steps": [
+  { "do": "continue" },
+  { "do": "waitIdle", "frames": 600 },
+  { "do": "save" },
+  { "do": "wait", "frames": 120 }
+] }

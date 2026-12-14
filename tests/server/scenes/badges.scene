@@ -1,0 +1,41 @@
+# Unlocking by playing with all eight badges: badge items can be worn, Elite Four items still can't
+save bedroom-badges
+watcher littleroot-b
+looks hat=0
+set Unlock items = By playing
+title
+wait 120
+hold LEFT 16
+hold LEFT 16
+hold LEFT 16
+press UP 12
+wait 20
+press A
+wait 120
+press UP
+wait 20
+press A
+wait 200
+press DOWN
+wait 10
+press DOWN
+wait 10
+press DOWN
+wait 10
+press DOWN
+wait 10
+press LEFT
+wait 40
+shot flower-crown-balance-badge
+press LEFT
+wait 15
+press LEFT
+wait 15
+press LEFT
+wait 15
+press LEFT
+wait 40
+shot moto-helmet-needs-elite-four
+press LEFT
+wait 40
+shot wizard-hat-mind-badge

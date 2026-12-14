@@ -1,0 +1,8 @@
+// The watcher's start save: Littleroot Town, two steps right of player A, so each sees the other
+{ "name": "littleroot-b", "timeoutFrames": 6000, "steps": [
+  { "do": "continue" },
+  { "do": "warp", "map": "MAP_LITTLEROOT_TOWN", "x": 3, "y": 9 },
+  { "do": "waitIdle", "frames": 600 },
+  { "do": "save" },
+  { "do": "wait", "frames": 120 }
+] }

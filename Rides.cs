@@ -24,7 +24,7 @@ public sealed partial class ItemsMod
         public uint ExtraFrame, ExtraTiles, ExtraImage, Frames0;    // the mod's own memory, and the game's pictures while it draws
         public uint DrawingNow;                                     // the drawing that a picture is being painted for
         public byte Color;                                          // the vehicle's color, while it's painted
-        public int Clock, ShownExtra = -1, MachCurtain, Ticks, TrickClock;  // the extra picture on the map character now; frames on the map
+        public int Clock, ShownExtra = -1, MachCurtain, Ticks, TrickClock, ExtraCount;  // the extra picture on the map character now; frames on the map
     }
 
     private void AddRides()
@@ -162,6 +162,8 @@ public sealed partial class ItemsMod
             for (int i = 0; i < count; i++) ctx.WriteBytes(p.Frames0 + (uint)(i * FrameSize * FrameSize), extra[first + i]);
             _game.Functions.CallUnvalidated(ctx, "WriteFrames", drawing, p.ExtraTiles + (uint)first * Frame, FirstRidingPose, (uint)count, View, Edge);
         }
+        p.ExtraCount = extra.Count;
+        if (extra.Count != 0) RecordPicture(ctx, ExtraMade, p.DrawingLook, p.ExtraTiles, extra.Count * (int)Frame);
     }
 
     /// <param name="tilt">How far the Acro Bike's trick lifts the front and the rear</param>

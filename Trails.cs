@@ -49,6 +49,10 @@ public sealed partial class ItemsMod
         public uint TrailTemplate, TrailImages, TrailPalette, TrailTiles, TrailSpritePalette, TrailSheet;
     }
 
+    /// <summary>The trail the player wears: the one being chosen in the mirror, or the one saved with the game.</summary>
+    private int CurrentTrail(Player p) =>
+        p.InBooth ? p.EditTrail : p.NewGameWings is { } chosen ? chosen.Trail : ReadState().Trail;
+
     private void AddTrails()
     {
         uint avatar = _game.Symbols.Address("gPlayerAvatar"), sprites = _game.Symbols.Address("gSprites");
@@ -119,6 +123,7 @@ public sealed partial class ItemsMod
         if (p.LoadedTrail == kind && _game.Functions.Call(ctx, "GetSpriteTileStartByTag", TrailTag).AsUInt32() != 0xFFFF) return true;
         Write(p.TrailPalette, TrailArt.AsSpan(kind * TrailSize, 32));
         Write(p.TrailTiles, TrailArt.AsSpan(kind * TrailSize + 32, 4 * 32));
+        RecordMade(ctx, p.TrailTiles, 4 * 32, TrailMade, (byte)kind);
         _game.Functions.Call(ctx, "FreeSpriteTilesByTag", TrailTag);
         _game.Functions.Call(ctx, "LoadSpriteSheet", p.TrailSheet);     // its answer is 0 both for no room and for the first tile
         if (_game.Functions.Call(ctx, "GetSpriteTileStartByTag", TrailTag).AsUInt32() == 0xFFFF) return false;
@@ -127,5 +132,123 @@ public sealed partial class ItemsMod
         _game.Functions.Call(ctx, "UpdateSpritePaletteWithWeather", slot, 0);
         p.LoadedTrail = kind;
         return true;
+    }
+
+    // What another player's PC has seen of one person's trail: the trail the dots are drawn with, how many pictures have gone by,
+    // the dots still to draw, and when they were last asked about
+    private sealed class TrailPath
+    {
+        public long Seen;
+        public int Kind = -1;
+        public int Clock, Emitted;
+        public readonly List<Dot> Dots = [];
+
+        public sealed class Dot
+        {
+            public int X, Y;                                    // the picture's top left in map pixels, where it was left
+            public int DriftX, DriftY;                          // how far it has drifted since
+            public int Age, K;
+        }
+    }
+
+    private const int ForgetTrailAfter = 3000;                  // milliseconds a person can go unasked about before they're forgotten
+    private static readonly (int Dx, int Dy, int Width, int Height, int Priority, byte[] Tiles, ushort[] Palette)[] NoTrail = [];
+    private readonly Dictionary<int, TrailPath> _trails = [];
+    private readonly List<int> _forgotten = [];
+    private readonly Dictionary<(int Kind, int Stage), byte[]> _dotTiles = [];
+    private readonly Dictionary<int, ushort[]> _dotPalettes = [];
+
+    /// <summary>
+    /// Another player's trail: the dots their own game would have left behind them, each placed by how far it is from their feet.
+    /// A dot is dropped every four pictures while they walk, ages every eight, and is drawn until it is ten pictures old.
+    /// </summary>
+    private IReadOnlyList<(int Dx, int Dy, int Width, int Height, int Priority, byte[] Tiles, ushort[] Palette)> PersonSprites(
+        GuestContext _, int person, byte[]? inputs, (int X, int Y, int Facing, bool Moving) feet)
+    {
+        long now = Environment.TickCount64;
+        ForgetTrails(now);
+        int kind = -1;
+        if (inputs is { Length: >= InputBytes })
+        {
+            int trail = inputs[TrailInput];
+            if (trail > 0 && trail <= Trails.Length) kind = trail - 1;
+        }
+
+        if (!_trails.TryGetValue(person, out var path))
+        {
+            if (kind < 0) return NoTrail;
+            _trails[person] = path = new TrailPath();
+        }
+
+        path.Seen = now;
+        if (kind >= 0) path.Kind = kind;
+        path.Clock++;
+        // Dots are dropped twice as often as they age, as the mod's own trail drops them
+        if (path.Clock % (TrailTicks / 2) != 0) return DotsOf(path, feet);
+        if (path.Clock % TrailTicks == 0)
+        {
+            for (int i = path.Dots.Count - 1; i >= 0; i--)
+            {
+                var dot = path.Dots[i];
+                if (++dot.Age > TrailLife) { path.Dots.RemoveAt(i); continue; }
+                var (x, y) = Drift(path.Kind, dot.Age, dot.K);
+                (dot.DriftX, dot.DriftY) = ((int)x, (int)y);
+            }
+        }
+
+        if (kind < 0 || !feet.Moving || path.Dots.Count >= MaxDots) return DotsOf(path, feet);
+        var jitter = Jitter[kind][path.Emitted++ % 12];
+        if (!jitter.On) return DotsOf(path, feet);
+        var (bx, by) = feet.Facing switch { 1 => (0, -Behind), 2 => (0, Behind), 3 => (Behind, 0), _ => (-Behind, 0) };
+        path.Dots.Add(new TrailPath.Dot
+        {
+            X = feet.X + bx + jitter.Dx, Y = feet.Y + by - jitter.Dy % 7 - 4, K = (path.Emitted - 1) % 12,
+        });
+        return DotsOf(path, feet);
+    }
+
+    // The dots left so far, where they are now from the person's feet
+    private IReadOnlyList<(int Dx, int Dy, int Width, int Height, int Priority, byte[] Tiles, ushort[] Palette)> DotsOf(
+        TrailPath path, (int X, int Y, int Facing, bool Moving) feet)
+    {
+        if (path.Dots.Count == 0) return NoTrail;
+        var shown = new List<(int Dx, int Dy, int Width, int Height, int Priority, byte[] Tiles, ushort[] Palette)>(path.Dots.Count);
+        foreach (var dot in path.Dots)
+        {
+            int stage = Math.Min(3, dot.Age * 4 / (TrailLife + 1));
+            shown.Add((dot.X + dot.DriftX - feet.X, dot.Y + dot.DriftY - feet.Y, 8, 8, 2, DotTiles(path.Kind, stage), DotPalette(path.Kind)));
+        }
+        return shown;
+    }
+
+    // A dot's picture at one of its four stages, and the colors it uses, which are the same for every dot of a trail
+    private byte[] DotTiles(int kind, int stage)
+    {
+        if (!_dotTiles.TryGetValue((kind, stage), out var tiles))
+        {
+            tiles = TrailArt.AsSpan(kind * TrailSize + 32 + stage * 32, 32).ToArray();
+            _dotTiles[(kind, stage)] = tiles;
+        }
+        return tiles;
+    }
+
+    private ushort[] DotPalette(int kind)
+    {
+        if (!_dotPalettes.TryGetValue(kind, out var palette))
+        {
+            palette = new ushort[16];
+            Buffer.BlockCopy(TrailArt, kind * TrailSize, palette, 0, 32);
+            _dotPalettes[kind] = palette;
+        }
+        return palette;
+    }
+
+    // A person not asked about for a few seconds has left the screen, so their trail goes with them
+    private void ForgetTrails(long now)
+    {
+        _forgotten.Clear();
+        foreach (var (number, path) in _trails)
+            if (now - path.Seen > ForgetTrailAfter) _forgotten.Add(number);
+        foreach (int number in _forgotten) _trails.Remove(number);
     }
 }

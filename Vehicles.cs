@@ -31,6 +31,7 @@ public sealed partial class ItemsMod
         public int Pose = -1;                                       // the pose being drawn
         public byte Leg, Shoe;                                      // the rider's colors, from the first side view
         public (int Vehicle, byte Color, int Wings, byte WingsColor, int Costume, int Water, byte WaterColor) Drawn = (-1, 0, 0, 0, 0, 0, 0); // on the map character
+        public uint DrawingLook;                                    // the look the game is drawing a character's sprites from
     }
 
     private static ushort Rgb(int r, int g, int b) => (ushort)(r | g << 5 | b << 10);
@@ -63,8 +64,8 @@ public sealed partial class ItemsMod
         {
             var p = Me;
             p.IsOriginalRider = ctx.Read8(ctx.Argument(0) + IsOriginal) == 1;
-            p.Pose = 0;
-            try { next(); } finally { (p.Pose, p.IsOriginalRider) = (-1, false); }
+            (p.Pose, p.DrawingLook) = (0, ctx.Argument(0));
+            try { next(); } finally { (p.Pose, p.IsOriginalRider, p.DrawingLook) = (-1, false, 0); }
         });
         // The game doesn't draw the original Brendan and May like created characters, except on a vehicle here
         _game.Functions.Wrap("ADMG_GetPlayerCharacterGraphicsInfo", (ctx, next) =>

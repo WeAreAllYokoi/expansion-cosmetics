@@ -20,7 +20,7 @@ You need the .NET 10 SDK, and access to the package feed that has `EmeraldExpans
 dotnet build -c Release
 ```
 
-To install it, put `mod.json` and `bin\Release\net10.0\character-items.dll` in a zip named `character-items-1.0.1.zip`,
+To install it, put `mod.json` and `bin\Release\net10.0\character-items.dll` in a zip named `character-items-1.0.2.zip`,
 and add it with the launcher's mod manager or copy it into the `mods` folder in the game's user data.
 
 ## How it's made

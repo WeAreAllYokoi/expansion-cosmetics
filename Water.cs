@@ -26,6 +26,9 @@ public sealed partial class ItemsMod
     private static readonly bool[] Animated = [.. Enumerable.Range(0, WaterRides.Length).Select(r => Enumerable.Range(0, 3).Any(v =>
         !WaterArt.AsSpan(ArtAt(r, v, 0, 1) * 2, ArtSize * 2).SequenceEqual(WaterArt.AsSpan(ArtAt(r, v, 1, 1) * 2, ArtSize * 2))))];
 
+    // The picture each ride, color and view makes, which is the same every time
+    private readonly Dictionary<(int Ride, byte Color, int Animation), (byte[] Tiles, ushort[] Palette, int Width, int Height)> _mounts = [];
+
     private sealed partial class Player
     {
         public int EditWater, WaterRow = -1, ColorRow = -1, ShownSurf = -1;
@@ -94,6 +97,50 @@ public sealed partial class ItemsMod
         });
     }
 
+    /// <summary>
+    /// The ride another player is on, in the place of the game's surfing Pokémon: the ride's picture for the view the game's blob
+    /// shows, in the ride's color. The game's own East view is its West picture mirrored, so that's how it's drawn here. Null for
+    /// no ride, which leaves the game's Pokémon under them.
+    /// </summary>
+    private (byte[] Tiles, ushort[] Palette, int Width, int Height)? SurfMount(GuestContext ctx, byte[]? inputs, int animation)
+    {
+        if (inputs is null || inputs.Length < InputBytes || animation is < 0 or > 3) return null;
+        int ride = inputs[6], color = inputs[7];
+        if (ride is 0 || ride > WaterRides.Length) return null;
+        if (_mounts.TryGetValue((ride, (byte)color, animation), out var made)) return made;
+
+        var colors = new List<ushort>();
+        byte[] all = RideTiles(ctx, ride, (byte)color, colors);
+        int height = ride == Sailboat ? 64 : 32, size = height * 32 / 2, view = animation switch { 0 => 0, 1 => 1, _ => 2 };
+        byte[] tiles = all.AsSpan(view * 2 * size, size).ToArray();
+        if (animation == 3) tiles = Mirrored(tiles, 32, height);
+        var palette = new ushort[16];
+        for (int i = 0; i < colors.Count; i++) palette[i + 1] = colors[i]; // the ride's colors after the clear one
+        made = (tiles, palette, 32, height);
+        _mounts[(ride, (byte)color, animation)] = made;
+        return made;
+    }
+
+    // A picture mirrored left to right, as the game draws the East view of its own surf blob
+    private static byte[] Mirrored(byte[] tiles, int width, int height)
+    {
+        var mirrored = new byte[tiles.Length];
+        int across = width / 8;
+        for (int row = 0; row < height / 8; row++)
+            for (int column = 0; column < across; column++)
+            {
+                int from = (row * across + (across - 1 - column)) * 32, to = (row * across + column) * 32;
+                for (int y = 0; y < 8; y++)
+                    for (int x = 0; x < 8; x++)
+                    {
+                        int source = from + y * 4 + (7 - x) / 2;
+                        int color = (7 - x) % 2 == 0 ? tiles[source] & 0xF : tiles[source] >> 4;
+                        mirrored[to + y * 4 + x / 2] |= (byte)(x % 2 == 0 ? color : color << 4);
+                    }
+            }
+        return mirrored;
+    }
+
     /// <summary>The ride's six pictures (two steps for each view) and its 15 colors.</summary>
     private void PrepareBlob(GuestContext ctx, Player p, int ride, byte color)
     {
@@ -106,6 +153,22 @@ public sealed partial class ItemsMod
             p.BlobPalette = Store(new byte[32]);
         }
         var colors = new List<ushort>();
+        var tiles = RideTiles(ctx, ride, color, colors);
+        bool isTall = ride == Sailboat;
+        int size = tiles.Length / 6;
+        Write(p.BlobTiles, tiles);
+        RecordMade(ctx, p.BlobTiles, tiles.Length, BlobMade, (byte)ride, color);
+        Write(p.BlobImage, Words(p.BlobTiles, (uint)size | 1 << 16)); // relativeFrames
+        uint word = Guest.Memory.Read32(_game.Symbols.Address("gObjectEventBaseOam_32x32"));
+        if (isTall) word = (word & ~(3u << 14) & ~(3u << 30)) | 2u << 14 | 3u << 30; // 32x64
+        Write(p.BlobOam, Words(word, Guest.Memory.Read32(_game.Symbols.Address("gObjectEventBaseOam_32x32") + 4)));
+        Write(p.BlobPalette, [0, 0, .. colors.SelectMany(BitConverter.GetBytes), .. new byte[30 - colors.Count * 2]]);
+        p.BlobFor = (ride, color);
+    }
+
+    /// <summary>The ride's six pictures (two steps for each view) as tiles, and the colors they use.</summary>
+    private byte[] RideTiles(GuestContext ctx, int ride, byte color, List<ushort> colors)
+    {
         bool isTall = ride == Sailboat;                             // the sail is 64 tall
         int top = isTall ? -ArtTop : 0, height = isTall ? 64 : 32, size = height * 32 / 2;
         var tiles = new byte[6 * size];
@@ -126,13 +189,7 @@ public sealed partial class ItemsMod
                         tiles[b] = (byte)(x % 2 == 0 ? (tiles[b] & 0xF0) | (index + 1) : (tiles[b] & 0x0F) | (index + 1) << 4);
                     }
             }
-        Write(p.BlobTiles, tiles);
-        Write(p.BlobImage, Words(p.BlobTiles, (uint)size | 1 << 16)); // relativeFrames
-        uint word = Guest.Memory.Read32(_game.Symbols.Address("gObjectEventBaseOam_32x32"));
-        if (isTall) word = (word & ~(3u << 14) & ~(3u << 30)) | 2u << 14 | 3u << 30; // 32x64
-        Write(p.BlobOam, Words(word, Guest.Memory.Read32(_game.Symbols.Address("gObjectEventBaseOam_32x32") + 4)));
-        Write(p.BlobPalette, [0, 0, .. colors.SelectMany(BitConverter.GetBytes), .. new byte[30 - colors.Count * 2]]);
-        p.BlobFor = (ride, color);
+        return tiles;
     }
 
     /// <summary>Why the player can't ride this yet, or null when they can.</summary>
@@ -251,7 +308,11 @@ public sealed partial class ItemsMod
         ctx.ReadBytes(frames, before);
         for (int i = 0; i < 3; i++) ctx.WriteBytes(frames + (uint)(i * FrameSize * FrameSize), p.SurfExtra[i]);
         p.WritingSurfExtra = true;
-        try { _game.Functions.CallUnvalidated(ctx, "WriteFrames", drawing, p.SurfExtraTiles, FirstSurfing, 3, View, 0); }
+        try
+        {
+            _game.Functions.CallUnvalidated(ctx, "WriteFrames", drawing, p.SurfExtraTiles, FirstSurfing, 3, View, 0);
+            RecordPicture(ctx, SurfExtraMade, p.DrawingLook, p.SurfExtraTiles, 3 * (int)Frame);
+        }
         finally { p.WritingSurfExtra = false; ctx.WriteBytes(frames, before); }
     }
 
@@ -334,6 +395,7 @@ public sealed partial class ItemsMod
                     tiles[b] |= (byte)(x % 2 == 0 ? merged[color] : merged[color] << 4);
                 }
         Write(p.WaterTiles, tiles);
+        RecordPicture(ctx, WaterMade, ctx.Read32(_booth) + BoothLook, p.WaterTiles, tiles.Length);
     }
 
     /// <summary>Brendan's or May's own picture surfing or standing, facing one way, placed in a 40x40 one as the game crops it.</summary>

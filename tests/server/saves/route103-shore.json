@@ -1,0 +1,8 @@
+// The watcher's start save for the water rides: Route 103's shore, two steps west of player A on the water
+{ "name": "route103-shore", "timeoutFrames": 6000, "steps": [
+  { "do": "continue" },
+  { "do": "warp", "map": "MAP_ROUTE103", "x": 20, "y": 10 },
+  { "do": "waitIdle", "frames": 600 },
+  { "do": "save" },
+  { "do": "wait", "frames": 120 }
+] }
